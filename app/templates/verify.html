@@ -1,0 +1,38 @@
+{% extends 'base_auth.html' %}
+
+{% block title %}Register - Skin AI{% endblock %}
+
+{% block content %}
+  <h2>Create account</h2>
+  <p class="sub">Verify your email with a one-time code.</p>
+
+  {% if message %}<div class="alert ok">{{ message }}</div>{% endif %}
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/auth/register-verify-form">
+    <div class="field">
+      <label for="username2">Username</label>
+      <input type="text" id="username2" name="username" value="{{ username or '' }}" readonly />
+    </div>
+    <div class="field">
+      <label for="email2">Email</label>
+      <input type="email" id="email2" name="email" value="{{ email or '' }}" readonly />
+    </div>
+    <div class="field">
+      <label for="code">Verification code</label>
+      <input type="text" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" placeholder="6-digit code" required />
+    </div>
+    <button class="btn" type="submit">Verify & create account</button>
+  </form>
+
+  {% if dev_code %}
+    <div class="tokenBox">
+      <div class="sub">Dev verification code (remove in production)</div>
+      <code>{{ dev_code }}</code>
+    </div>
+  {% endif %}
+
+  <div class="meta">
+    <a href="/auth/register">Back</a>
+  </div>
+{% endblock %}

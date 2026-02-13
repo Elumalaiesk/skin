@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Skin AI{% endblock %}
+
+{% block content %}
+  <h2>Welcome</h2>
+  <p class="sub">Signed in as <strong>{{ user.email }}</strong></p>
+
+  <div class="field">
+    <label>Username</label>
+    <div>{{ user.username }}</div>
+  </div>
+
+  <div class="field">
+    <label>Member since</label>
+    <div>{{ user.created_at }}</div>
+  </div>
+
+  <div class="row">
+    <a class="btn" href="/auth/logout">Sign out</a>
+  </div>
+{% endblock %}

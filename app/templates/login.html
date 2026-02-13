@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Skin AI{% endblock %}
+
+{% block content %}
+  <h2>Sign in</h2>
+  <p class="sub">Use your verified email and password.</p>
+
+  {% if message %}<div class="alert ok">{{ message }}</div>{% endif %}
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/auth/login-form">
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required />
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+    </div>
+    <button class="btn" type="submit">Login</button>
+  </form>
+
+  <div class="meta">
+    <div class="row">
+      <span>New here? <a href="/auth/register">Create account</a></span>
+      <a href="/auth/forgot-password">Forgot password</a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Project #{{ project.id }} - Skin AI{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
+      <div>
+        <h3 style="margin:0;">{{ project.project_name }}</h3>
+        <br>
+        <div class="sub">Person Name: <strong>{{ project.person_name }}</strong></div>
+        <div style="margin-top:8px;">
+          <span class="pill">Prediction: {{ project.prediction or '-' }}</span>
+          <span class="pill" style="margin-left:8px;">Confidence: {{ project.confidence if project.confidence is not none else '-' }}</span>
+        </div>
+      </div>
+      <div>
+        <a class="navBtn" href="/projects/{{ project.id }}/export-pdf">Export PDF</a>
+      </div>
+    </div>
+      <div class="cardActions">
+        <form method="post" action="/projects/{{ project.id }}/run-ai" style="display:inline-block;">
+          <button class="btn btnInline" type="submit">Run AI</button>
+        </form>
+        <a class="btn btnDanger btnInline" href="/projects/{{ project.id }}/delete">Delete</a>
+      </div>
+  </section>
+
+  <div style="height:16px"></div>
+
+  <div class="grid2">
+    <section class="panel">
+      <h3>Original</h3>
+      {% if project.original_image_path %}
+        <img src="/static/{{ project.original_image_path }}" alt="original" style="width:100%; border-radius:12px; border:1px solid rgba(15,23,42,0.10);" />
+      {% else %}
+        <div class="sub">No image</div>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <h3>Overlay</h3>
+      {% if project.overlay_image_path %}
+        <img src="/static/{{ project.overlay_image_path }}" alt="overlay" style="width:100%; border-radius:12px; border:1px solid rgba(15,23,42,0.10);" />
+      {% else %}
+        <div class="sub">No overlay</div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div style="height:16px"></div>
+
+  <div class="grid2">
+    <section class="panel">
+      <h3>Mask</h3>
+      {% if project.mask_image_path %}
+        <img src="/static/{{ project.mask_image_path }}" alt="mask" style="width:100%; border-radius:12px; border:1px solid rgba(15,23,42,0.10);" />
+      {% else %}
+        <div class="sub">No mask</div>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <h3>Auto report</h3>
+      <div class="sub">Generated summary</div>
+      <div style="white-space:pre-wrap; font-size:13px; line-height:1.55; color:#0f172a;">{{ project.report_text or '-' }}</div>
+      {% if project.pipeline_notes %}
+        <div style="margin-top:10px;" class="sub">Notes: {{ project.pipeline_notes }}</div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

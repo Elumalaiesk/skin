@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Skin AI Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='styles.css') }}">
+  </head>
+  <body>
+    <main class="page">
+      <section class="shell">
+        <aside class="brand">
+          <h1>Skin AI segmentor</h1>
+          <p>Welcome to the Skin Cancer Detection Workspace — a streamlined environment designed to assist in the early identification of suspicious skin lesions using AI-powered analysis. Simply upload a skin image, and our intelligent detection system will process it through an advanced evaluation pipeline to highlight potential areas of concern.
+            Once analyzed, you can review a clear visual overlay and segmentation mask that pinpoints the detected region, helping you better understand the prediction. The workspace also allows you to generate and export a structured report for documentation, review, or clinical discussion.
+            This platform is built to support faster screening, clearer visualization, and more informed decision-making — bringing efficiency and clarity to dermatological image analysis.</p>
+          <div class="badgeRow">
+            <span class="badge">Secure access</span>
+            <span class="badge">Clinical workflow</span>
+            <span class="badge">Fast reports</span>
+          </div>
+        </aside>
+        <section class="card">
+          {% block content %}{% endblock %}
+        </section>
+      </section>
+      <div class="footer">Skin AI segmentor</div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,82 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Home - Skin AI{% endblock %}
+
+{% block content %}
+  <div class="grid2">
+    <div class="panel">
+      <h3>Create project</h3>
+      <p class="sub">Start a new skin cancer detection project by uploading an image.</p>
+      <a class="btn" href="/projects/new">Create Project</a>
+    </div>
+
+    <!-- <section class="panel">
+      <h3>Profile</h3>
+      <div class="sub">Account</div>
+      <div><strong>{{ user.username }}</strong></div>
+      <div class="sub">{{ user.email }}</div>
+      <div style="margin-top:10px;">
+        <span class="pill">Skin cancer detection</span>
+      </div>
+    </section> -->
+  </div>
+
+  <div style="height:16px"></div>
+
+  <section class="panel">
+    <h3>View projects</h3>
+    {% if recent_projects and recent_projects|length > 0 %}
+      <table class="table">
+        <thead>
+          <tr>
+            <!-- <th>ID</th> -->
+            <th>Project</th>
+            <th>Person</th>
+            <th>Prediction</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in recent_projects %}
+            <tr>
+              <!-- <td>#{{ p.id }}</td> -->
+              <td>{{ p.project_name }}</td>
+              <td>{{ p.person_name }}</td>
+              <td>{{ p.prediction or '-' }}</td>
+              <td><a href="/projects/{{ p.id }}">Open</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="sub">No projects yet. Create your first one.</div>
+    {% endif %}
+  </section>
+
+  <!-- {% if last_viewed_projects and last_viewed_projects|length > 0 %}
+    <div style="height:16px"></div>
+    <section class="panel">
+      <h3>Last viewed projects</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Project</th>
+            <th>Person</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in last_viewed_projects %}
+            <tr>
+              <td>#{{ p.id }}</td>
+              <td>{{ p.project_name }}</td>
+              <td>{{ p.person_name }}</td>
+              <td><a href="/projects/{{ p.id }}">Open</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %} -->
+{% endblock %}

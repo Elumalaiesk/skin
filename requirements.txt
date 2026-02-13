@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+pillow
+PyJWT
+python-multipart
+bcrypt
+python-dotenv
+psycopg2-binary
+jinja2
+fpdf2
+ultralytics
+numpy

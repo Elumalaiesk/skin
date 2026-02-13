@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Create Project - Skin AI{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h3>Create project</h3>
+    <p class="sub">Enter project details and upload one skin image to run the AI pipeline automatically.</p>
+
+    <form method="post" action="/projects/new" enctype="multipart/form-data">
+      <div class="field">
+        <label for="project_name">Project name</label>
+        <input type="text" id="project_name" name="project_name" required placeholder="e.g., Lesion screening - Feb 2026" />
+      </div>
+      <div class="field">
+        <label for="person_name">Person name</label>
+        <input type="text" id="person_name" name="person_name" required placeholder="e.g., John Doe" />
+      </div>
+      <div class="field">
+        <label for="image">Upload image</label>
+        <input type="file" id="image" name="image" accept="image/*" required />
+      </div>
+      <button class="btn" type="submit">Create & Run AI</button>
+    </form>
+  </section>
+{% endblock %}

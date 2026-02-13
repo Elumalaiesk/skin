@@ -1,0 +1,39 @@
+{% extends 'base_app.html' %}
+
+{% block title %}History - Skin AI{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h3>History</h3>
+    <p class="sub">All past projects</p>
+
+    {% if projects and projects|length > 0 %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Project</th>
+            <th>Person</th>
+            <th>Prediction</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in projects %}
+            <tr>
+              <td>#{{ p.id }}</td>
+              <td>{{ p.project_name }}</td>
+              <td>{{ p.person_name }}</td>
+              <td>{{ p.prediction or '-' }}</td>
+              <td>{{ p.created_at }}</td>
+              <td><a href="/projects/{{ p.id }}">Open</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="sub">No history yet.</div>
+    {% endif %}
+  </section>
+{% endblock %}

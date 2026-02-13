@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Skin AI Platform{% endblock %}</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='styles.css') }}">
+  </head>
+  <body>
+    <main class="page">
+      <section class="shell">
+        <aside class="brand">
+          <h1>Skin AI Platform</h1>
+          <p>Secure clinical-style access to AI-assisted dermatology workflows: segmentation, classification, and reporting.</p>
+          <div class="badgeRow">
+            <span class="badge">HIPAA-ready patterns</span>
+            <span class="badge">Role-based access</span>
+            <span class="badge">Audit-friendly</span>
+          </div>
+        </aside>
+        <section class="card">
+          {% block content %}{% endblock %}
+        </section>
+      </section>
+      <div class="footer">Skin AI Platform</div>
+    </main>
+  </body>
+</html>

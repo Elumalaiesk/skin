@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Delete Project #{{ project.id }} - Skin AI{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h2 style="margin-top:0;">Delete project</h2>
+    <div class="sub" style="margin-top:6px;">
+      You are about to permanently delete this project and its stored images (original/mask/overlay).
+    </div>
+
+    <div style="margin-top:14px;">
+      <div class="pill">Project #{{ project.id }}</div>
+      <div style="height:6px;"></div>
+      <div><strong>Name:</strong> {{ project.project_name }}</div>
+      <div><strong>Person:</strong> {{ project.person_name }}</div>
+    </div>
+
+    <div class="cardActions" style="margin-top:16px;">
+      <a class="btn btnInline" href="/projects/{{ project.id }}">Cancel</a>
+      <form method="post" action="/projects/{{ project.id }}/delete" style="display:inline-block;" onsubmit="return confirm('Really delete? This cannot be undone.');">
+        <button class="btn btnDanger btnInline" type="submit">Yes, delete</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base_auth.html' %}
+
+{% block title %}Login - Skin AI{% endblock %}
+
+{% block content %}
+  <h2>Sign in</h2>
+  <p class="sub">Enter your email to receive an auth code.</p>
+
+  {% if message %}<div class="alert ok">{{ message }}</div>{% endif %}
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/auth/request-code-form">
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required value="{{ email or '' }}" />
+    </div>
+    <button class="btn" type="submit">Send code</button>
+  </form>
+
+  <div class="divider"></div>
+
+  <form method="post" action="/auth/verify-code-form">
+    <div class="field">
+      <label for="email2">Email</label>
+      <input type="email" id="email2" name="email" required value="{{ email or '' }}" />
+    </div>
+    <div class="field">
+      <label for="code">Auth code</label>
+      <input type="text" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" placeholder="6-digit code" required />
+    </div>
+    <button class="btn" type="submit">Verify & continue</button>
+  </form>
+
+  {% if dev_code %}
+    <div class="tokenBox">
+      <div class="sub">Dev auth code (remove in production)</div>
+      <code>{{ dev_code }}</code>
+    </div>
+  {% endif %}
+
+  <div class="meta">
+    New here? <a href="/auth/register">Create account</a>
+  </div>
+{% endblock %}
