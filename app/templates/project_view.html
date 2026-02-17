@@ -59,11 +59,41 @@
       {% endif %}
     </section>
     <section class="panel">
-      <h3>Auto report</h3>
-      <div class="sub">Generated summary</div>
-      <div style="white-space:pre-wrap; font-size:13px; line-height:1.55; color:#0f172a;">{{ project.report_text or '-' }}</div>
+      <h3>Report</h3>
+      <div class="sub">Structured summary and model output</div>
+
+      <div class="reportGrid">
+        <div class="reportItem">
+          <div class="reportLabel">Finding</div>
+          <div class="reportValue">{{ report_meta.top_label if report_meta and report_meta.top_label else (project.prediction or '-') }}</div>
+        </div>
+        <div class="reportItem">
+          <div class="reportLabel">Confidence</div>
+          <div class="reportValue">{{ project.confidence if project.confidence is not none else '-' }}</div>
+        </div>
+        <div class="reportItem">
+          <div class="reportLabel">Instances</div>
+          <div class="reportValue">{{ report_meta.instances if report_meta and report_meta.instances else '-' }}</div>
+        </div>
+        <div class="reportItem">
+          <div class="reportLabel">Labels</div>
+          <div class="reportValue">
+            {% if report_meta and report_meta.label_counts_list and report_meta.label_counts_list|length > 0 %}
+              {% for it in report_meta.label_counts_list %}
+                <span class="pill">{{ it.label }}: {{ it.count }}</span>
+              {% endfor %}
+            {% else %}
+              -
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="reportText">{{ project.report_text or '-' }}</div>
+
       {% if project.pipeline_notes %}
-        <div style="margin-top:10px;" class="sub">Notes: {{ project.pipeline_notes }}</div>
+        <div class="reportNotes">Technical notes: {{ project.pipeline_notes }}</div>
       {% endif %}
     </section>
   </div>

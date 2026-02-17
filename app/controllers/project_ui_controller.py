@@ -18,6 +18,37 @@ from app.utils.auth_cookie import get_current_user_or_redirect
 from app.utils.storage import save_project_upload
 
 
+def _parse_pipeline_notes(notes: str | None) -> dict:
+    meta: dict[str, object] = {}
+    if not notes:
+        return meta
+
+    parts = [p.strip() for p in notes.split(";") if p.strip()]
+    for part in parts:
+        if "=" not in part:
+            continue
+        k, v = part.split("=", 1)
+        meta[k.strip()] = v.strip()
+
+    # Parse label_counts into a nicer list
+    raw_counts = meta.get("label_counts")
+    if isinstance(raw_counts, str) and raw_counts:
+        counts = []
+        for item in raw_counts.split(","):
+            item = item.strip()
+            if not item or ":" not in item:
+                continue
+            label, count = item.split(":", 1)
+            label = label.strip()
+            try:
+                count_i = int(count.strip())
+            except Exception:
+                continue
+            counts.append({"label": label, "count": count_i})
+        meta["label_counts_list"] = counts
+    return meta
+
+
 def _safe_remove(path: str | None) -> None:
     if not path:
         return
@@ -85,13 +116,17 @@ def view_project(project_id: int, request: Request, db: Session = Depends(get_db
     if not project:
         return RedirectResponse(url="/home")
 
-    resp = templates.TemplateResponse("project_view.html", {"request": request, "user": user, "project": project})
+    report_meta = _parse_pipeline_notes(project.pipeline_notes)
+    resp = templates.TemplateResponse(
+        "project_view.html",
+        {"request": request, "user": user, "project": project, "report_meta": report_meta},
+    )
 
     # Update last_viewed cookie
     existing = request.cookies.get("last_viewed", "")
     ids = [p.strip() for p in existing.split(",") if p.strip().isdigit()]
     ids = [str(project_id)] + [i for i in ids if i != str(project_id)]
-    ids = ids[:10]
+    ids = ids[:5]
     resp.set_cookie("last_viewed", ",".join(ids), max_age=60 * 60 * 24 * 30, path="/")
     return resp
 
@@ -105,6 +140,8 @@ def export_pdf(project_id: int, request: Request, db: Session = Depends(get_db))
     project = db.query(Project).filter(Project.id == project_id).filter(Project.user_id == user.id).first()
     if not project:
         return RedirectResponse(url="/home")
+
+    report_meta = _parse_pipeline_notes(project.pipeline_notes)
 
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
@@ -121,6 +158,24 @@ def export_pdf(project_id: int, request: Request, db: Session = Depends(get_db))
     pdf.cell(0, 8, "Prediction", ln=True)
     pdf.set_font("Helvetica", size=11)
     pdf.multi_cell(0, 6, f"{project.prediction or '-'}\nConfidence: {project.confidence if project.confidence is not None else '-'}")
+
+    if report_meta:
+        top_label = report_meta.get("top_label")
+        instances = report_meta.get("instances")
+        counts = report_meta.get("label_counts")
+        pdf.ln(2)
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.cell(0, 8, "Model details", ln=True)
+        pdf.set_font("Helvetica", size=11)
+        lines = []
+        if top_label:
+            lines.append(f"Top label: {top_label}")
+        if instances:
+            lines.append(f"Instances: {instances}")
+        if counts:
+            lines.append(f"Label counts: {counts}")
+        if lines:
+            pdf.multi_cell(0, 6, "\n".join(lines))
 
     pdf.ln(2)
     pdf.set_font("Helvetica", "B", 12)

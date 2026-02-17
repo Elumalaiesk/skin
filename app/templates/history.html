@@ -8,10 +8,11 @@
     <p class="sub">All past projects</p>
 
     {% if projects and projects|length > 0 %}
-      <table class="table">
+      <div class="tableWrap">
+        <table class="table">
         <thead>
           <tr>
-            <th>ID</th>
+            <!-- <th>ID</th> -->
             <th>Project</th>
             <th>Person</th>
             <th>Prediction</th>
@@ -22,16 +23,17 @@
         <tbody>
           {% for p in projects %}
             <tr>
-              <td>#{{ p.id }}</td>
+              <!-- <td>#{{ p.id }}</td> -->
               <td>{{ p.project_name }}</td>
               <td>{{ p.person_name }}</td>
               <td>{{ p.prediction or '-' }}</td>
               <td>{{ p.created_at }}</td>
-              <td><a href="/projects/{{ p.id }}">Open</a></td>
+              <td class="tdRight"><a class="linkBtn" href="/projects/{{ p.id }}">Open</a></td>
             </tr>
           {% endfor %}
         </tbody>
-      </table>
+        </table>
+      </div>
     {% else %}
       <div class="sub">No history yet.</div>
     {% endif %}

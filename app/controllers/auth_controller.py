@@ -18,8 +18,11 @@ from app.models.schemas import (
     ForgotPassword,
 )
 from app.services.auth_code_service import create_auth_code, verify_latest_code
+from app.services.auth_code_service import can_issue_new_code, create_auth_code_record
+from app.services.email_service import email_is_configured, send_otp_email
 from app.utils.jwt_utils import hash_password, verify_password, create_access_token, decode_token
 from app.config import ACCESS_TOKEN_EXPIRE_MINUTES
+from app.config import DEV_SHOW_OTP
 
 router = APIRouter(prefix="/auth")
 
@@ -37,9 +40,27 @@ def request_code(payload: AuthCodeRequest, db: Session = Depends(get_db)):
         # Avoid user enumeration
         return {"detail": "If the account exists, a code was sent"}
 
-    code = create_auth_code(db, payload.email)
-    # DEV ONLY: return code so you can test without email integration.
-    return {"detail": "Code generated", "dev_code": code}
+    if not can_issue_new_code(db, payload.email):
+        return {"detail": "If the account exists, a code was sent"}
+
+    code, record = create_auth_code_record(db, payload.email)
+    try:
+        if email_is_configured():
+            send_otp_email(payload.email, code, purpose="Sign-in")
+        elif DEV_SHOW_OTP:
+            return {"detail": "Code generated", "dev_code": code}
+        else:
+            raise RuntimeError("Email service not configured")
+    except Exception:
+        # Invalidate the OTP if we couldn't deliver it
+        record.used = True
+        db.add(record)
+        db.commit()
+        if DEV_SHOW_OTP:
+            return {"detail": "Code generated", "dev_code": code}
+        return {"detail": "If the account exists, a code was sent"}
+
+    return {"detail": "If the account exists, a code was sent"}
 
 
 @router.post("/verify-code", response_model=TokenResponse)
@@ -167,16 +188,35 @@ def request_code_form(request: Request, email: str = Form(...), db: Session = De
             {"request": request, "message": "If the account exists, a code was sent", "email": email},
         )
 
-    code = create_auth_code(db, email)
-    return templates.TemplateResponse(
-        "login_code.html",
-        {
-            "request": request,
-            "message": "Auth code generated (dev mode). Use it to sign in.",
-            "email": email,
-            "dev_code": code,
-        },
-    )
+    if not can_issue_new_code(db, email):
+        return templates.TemplateResponse(
+            "login_code.html",
+            {"request": request, "message": "If the account exists, a code was sent", "email": email},
+        )
+
+    code, record = create_auth_code_record(db, email)
+    try:
+        if email_is_configured():
+            send_otp_email(email, code, purpose="Sign-in")
+            return templates.TemplateResponse(
+                "login_code.html",
+                {"request": request, "message": "Code sent to your email.", "email": email},
+            )
+        if DEV_SHOW_OTP:
+            return templates.TemplateResponse(
+                "login_code.html",
+                {"request": request, "message": "Auth code generated (dev mode).", "email": email, "dev_code": code},
+            )
+        raise RuntimeError("Email service not configured")
+    except Exception:
+        record.used = True
+        db.add(record)
+        db.commit()
+        return templates.TemplateResponse(
+            "login_code.html",
+            {"request": request, "error": "Could not send email. Please try again later.", "email": email},
+            status_code=status.HTTP_200_OK,
+        )
 
 
 @router.post("/verify-code-form")
@@ -216,13 +256,35 @@ def register_request_code_form(request: Request, username: str = Form(...), emai
             {"request": request, "error": "Username or email already registered", "username": username, "email": email},
         )
 
-    code = create_auth_code(db, email)
+    if not can_issue_new_code(db, email):
+        return templates.TemplateResponse(
+            "register.html",
+            {"request": request, "message": "If the email is valid, a code was sent", "username": username, "email": email},
+        )
+
+    code, record = create_auth_code_record(db, email)
+    try:
+        if email_is_configured():
+            send_otp_email(email, code, purpose="Sign-up")
+        elif not DEV_SHOW_OTP:
+            raise RuntimeError("Email service not configured")
+    except Exception:
+        record.used = True
+        db.add(record)
+        db.commit()
+        return templates.TemplateResponse(
+            "register.html",
+            {"request": request, "error": "Could not send email. Please try again later.", "username": username, "email": email},
+            status_code=status.HTTP_200_OK,
+        )
+
     resp = RedirectResponse(url="/auth/register-verify", status_code=status.HTTP_303_SEE_OTHER)
     # Store pending values server-side in cookies so fields can't be edited in the verify step.
     resp.set_cookie("pending_signup_username", username, httponly=True, max_age=60 * 15, path="/")
     resp.set_cookie("pending_signup_email", email, httponly=True, max_age=60 * 15, path="/")
-    # DEV ONLY: keep OTP visible on verify page without email integration.
-    resp.set_cookie("signup_dev_code", code, httponly=True, max_age=60 * 15, path="/")
+    if DEV_SHOW_OTP and not email_is_configured():
+        # DEV ONLY fallback when SMTP isn't configured.
+        resp.set_cookie("signup_dev_code", code, httponly=True, max_age=60 * 15, path="/")
     return resp
 
 
@@ -230,14 +292,14 @@ def register_request_code_form(request: Request, username: str = Form(...), emai
 def register_verify_page(request: Request):
     username = request.cookies.get("pending_signup_username")
     email = request.cookies.get("pending_signup_email")
-    dev_code = request.cookies.get("signup_dev_code")
+    dev_code = request.cookies.get("signup_dev_code") if DEV_SHOW_OTP else None
 
     if not username or not email:
         return RedirectResponse(url="/auth/register", status_code=status.HTTP_302_FOUND)
 
     return templates.TemplateResponse(
         "verify.html",
-        {"request": request, "username": username, "email": email, "dev_code": dev_code},
+        {"request": request, "username": username, "email": email, "dev_code": dev_code, "message": "Enter the code sent to your email."},
     )
 
 

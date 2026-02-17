@@ -24,7 +24,7 @@ def home(request: Request, db: Session = Depends(get_db)):
         db.query(Project)
         .filter(Project.user_id == user.id)
         .order_by(Project.created_at.desc())
-        .limit(10)
+        .limit(5)
         .all()
     )
 

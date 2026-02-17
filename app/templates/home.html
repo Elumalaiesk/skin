@@ -3,53 +3,49 @@
 {% block title %}Home - Skin AI{% endblock %}
 
 {% block content %}
-  <div class="grid2">
-    <div class="panel">
-      <h3>Create project</h3>
-      <p class="sub">Start a new skin cancer detection project by uploading an image.</p>
-      <a class="btn" href="/projects/new">Create Project</a>
+  <div class="homeHeader">
+    <div>
+      <h1 class="pageTitle">Home</h1>
+      <div class="pageSub">Create a project, run AI segmentation, and export your report.</div>
     </div>
-
-    <!-- <section class="panel">
-      <h3>Profile</h3>
-      <div class="sub">Account</div>
-      <div><strong>{{ user.username }}</strong></div>
-      <div class="sub">{{ user.email }}</div>
-      <div style="margin-top:10px;">
-        <span class="pill">Skin cancer detection</span>
-      </div>
-    </section> -->
+    <a class="btn btnInline" href="/projects/new">Create Project</a>
   </div>
 
-  <div style="height:16px"></div>
-
   <section class="panel">
-    <h3>View projects</h3>
-    {% if recent_projects and recent_projects|length > 0 %}
-      <table class="table">
-        <thead>
-          <tr>
-            <!-- <th>ID</th> -->
-            <th>Project</th>
-            <th>Person</th>
-            <th>Prediction</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for p in recent_projects %}
-            <tr>
-              <!-- <td>#{{ p.id }}</td> -->
-              <td>{{ p.project_name }}</td>
-              <td>{{ p.person_name }}</td>
-              <td>{{ p.prediction or '-' }}</td>
-              <td><a href="/projects/{{ p.id }}">Open</a></td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="panelHeader">
+      <div>
+        <h3>Last opened</h3>
+        <div class="sub" style="margin:0;">Your 5 most recently opened projects</div>
+      </div>
+    </div>
+    {% if last_viewed_projects and last_viewed_projects|length > 0 %}
+      <div class="projectCards">
+        {% for p in last_viewed_projects %}
+          <a class="projectCard" href="/projects/{{ p.id }}">
+            <div class="projectThumbWrap">
+              {% if p.overlay_image_path %}
+                <img class="projectThumb" src="/static/{{ p.overlay_image_path }}" alt="overlay" />
+              {% elif p.original_image_path %}
+                <img class="projectThumb" src="/static/{{ p.original_image_path }}" alt="original" />
+              {% else %}
+                <div class="projectThumbPlaceholder">No image</div>
+              {% endif %}
+            </div>
+            <div class="projectMeta">
+              <div class="projectTitle">{{ p.project_name }}</div>
+              <div class="projectSubtitle">Person: {{ p.person_name }}</div>
+              <div class="projectBadges">
+                <span class="pill">{{ p.prediction or '-' }}</span>
+              </div>
+            </div>
+            <div class="projectAction">
+              <span class="linkBtn">Open</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
     {% else %}
-      <div class="sub">No projects yet. Create your first one.</div>
+      <div class="sub">No projects opened yet. Open a project to see it here.</div>
     {% endif %}
   </section>
 
